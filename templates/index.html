@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Life World Decoder — US–China Perspective Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --us-color: #2563eb;
+      --cn-color: #dc2626;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --agree-color: #16a34a;
+      --history-color: #9333ea;
+      --radius: 12px;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    header {
+      text-align: center;
+      padding: 3rem 1rem 2rem;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header h1 span.us { color: var(--us-color); }
+    header h1 span.cn { color: var(--cn-color); }
+
+    header p {
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      max-width: 520px;
+      margin-inline: auto;
+      font-size: 0.95rem;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 1.25rem 4rem;
+    }
+
+    /* Topic input */
+    .topic-section {
+      margin-bottom: 1.5rem;
+    }
+
+    .topic-section label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 0.4rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .topic-section input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 1rem;
+      font-family: inherit;
+      transition: border-color 0.2s;
+      background: var(--surface);
+    }
+
+    .topic-section input:focus {
+      outline: none;
+      border-color: #94a3b8;
+    }
+
+    /* Perspectives grid */
+    .perspectives {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 640px) {
+      .perspectives { grid-template-columns: 1fr; }
+    }
+
+    .perspective-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      transition: border-color 0.2s;
+    }
+
+    .perspective-card:focus-within {
+      border-color: #94a3b8;
+    }
+
+    .perspective-card.us { border-top: 4px solid var(--us-color); }
+    .perspective-card.cn { border-top: 4px solid var(--cn-color); }
+
+    .perspective-card h2 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .perspective-card.us h2 { color: var(--us-color); }
+    .perspective-card.cn h2 { color: var(--cn-color); }
+
+    .perspective-card textarea {
+      width: 100%;
+      min-height: 160px;
+      border: none;
+      resize: vertical;
+      font-family: inherit;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--text);
+      background: transparent;
+    }
+
+    .perspective-card textarea:focus { outline: none; }
+
+    .perspective-card textarea::placeholder { color: #cbd5e1; }
+
+    /* Analyze button */
+    .analyze-btn {
+      display: block;
+      width: 100%;
+      padding: 1rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+      font-family: inherit;
+      color: #fff;
+      background: linear-gradient(135deg, var(--us-color), var(--cn-color));
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .analyze-btn:hover:not(:disabled) { opacity: 0.92; }
+    .analyze-btn:active:not(:disabled) { transform: scale(0.995); }
+    .analyze-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Loading spinner */
+    .spinner {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 0.5rem;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Results */
+    .results {
+      margin-top: 2.5rem;
+    }
+
+    .results-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+      text-align: center;
+    }
+
+    .result-section {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .result-section h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .result-section.differences h3 { color: var(--cn-color); }
+    .result-section.agreements h3 { color: var(--agree-color); }
+    .result-section.context h3 { color: var(--history-color); }
+    .result-section.next-steps h3 { color: #0891b2; }
+
+    .result-section .badge {
+      display: inline-block;
+      padding: 0.15rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .result-section.differences .badge { background: #fef2f2; color: var(--cn-color); }
+    .result-section.agreements .badge { background: #f0fdf4; color: var(--agree-color); }
+    .result-section.context .badge { background: #faf5ff; color: var(--history-color); }
+    .result-section.next-steps .badge { background: #ecfeff; color: #0891b2; }
+
+    .result-section .content {
+      color: var(--text);
+      font-size: 0.95rem;
+      line-height: 1.75;
+    }
+
+    .result-section .content ul {
+      padding-left: 1.25rem;
+    }
+
+    .result-section .content li {
+      margin-bottom: 0.5rem;
+    }
+
+    .error-msg {
+      text-align: center;
+      color: var(--cn-color);
+      margin-top: 1.5rem;
+      font-size: 0.95rem;
+    }
+
+    /* Preset chips */
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .presets span {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      line-height: 2rem;
+    }
+
+    .preset-chip {
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 0.85rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .preset-chip:hover {
+      border-color: #94a3b8;
+      background: #f1f5f9;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Life World Decoder</h1>
+    <p>Explore the space between perspectives. Enter two viewpoints on a US–China issue and let AI map the differences, agreements, and deeper cultural context.</p>
+  </header>
+
+  <div class="container">
+    <div class="topic-section">
+      <label for="topic">Topic / Issue</label>
+      <input type="text" id="topic" placeholder='e.g. "South China Sea territorial claims" or "AI regulation approaches"'>
+    </div>
+
+    <div class="presets">
+      <span>Try:</span>
+      <button class="preset-chip" data-topic="South China Sea territorial disputes" data-us="The US supports freedom of navigation and considers China's nine-dash line claims excessive and inconsistent with UNCLOS. We back our allies' sovereignty rights in the region." data-cn="China has historical sovereignty over the South China Sea islands and surrounding waters going back centuries. The US military presence in the region is destabilizing and provocative.">South China Sea</button>
+      <button class="preset-chip" data-topic="Technology competition and semiconductor export controls" data-us="Export controls on advanced semiconductors protect national security and prevent military modernization by strategic competitors. Technology leadership is vital for democratic values." data-cn="Semiconductor restrictions are economic coercion designed to contain China's development. Technology should be shared for global progress, and these controls violate free trade principles.">Semiconductor Controls</button>
+      <button class="preset-chip" data-topic="Taiwan's political status" data-us="The US supports the status quo across the Taiwan Strait and opposes unilateral changes by either side. Taiwan's democracy and self-governance should be preserved, consistent with our commitments." data-cn="Taiwan is an inalienable part of China's territory. The one-China principle is the political foundation of China-US relations. Foreign interference in reunification is unacceptable.">Taiwan</button>
+      <button class="preset-chip" data-topic="Climate change cooperation vs. competition" data-us="China is the world's largest emitter and must accelerate its transition timeline. US climate leadership is held back when the largest polluter doesn't match ambition." data-cn="Developed nations bear historical responsibility for cumulative emissions. China is the world's largest renewable energy investor and needs development space as a per-capita lower emitter.">Climate Policy</button>
+    </div>
+
+    <div class="perspectives">
+      <div class="perspective-card us">
+        <h2>Perspective A — United States</h2>
+        <textarea id="opinion-us" placeholder="Enter the US-aligned perspective or opinion here..."></textarea>
+      </div>
+      <div class="perspective-card cn">
+        <h2>Perspective B — China</h2>
+        <textarea id="opinion-cn" placeholder="Enter the China-aligned perspective or opinion here..."></textarea>
+      </div>
+    </div>
+
+    <button class="analyze-btn" id="analyze-btn">Analyze Perspectives</button>
+
+    <div id="results"></div>
+  </div>
+
+  <script>
+    const topicInput = document.getElementById('topic');
+    const usInput = document.getElementById('opinion-us');
+    const cnInput = document.getElementById('opinion-cn');
+    const analyzeBtn = document.getElementById('analyze-btn');
+    const resultsDiv = document.getElementById('results');
+
+    // Preset chips
+    document.querySelectorAll('.preset-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        topicInput.value = chip.dataset.topic;
+        usInput.value = chip.dataset.us;
+        cnInput.value = chip.dataset.cn;
+      });
+    });
+
+    analyzeBtn.addEventListener('click', async () => {
+      const topic = topicInput.value.trim();
+      const usOpinion = usInput.value.trim();
+      const cnOpinion = cnInput.value.trim();
+
+      if (!usOpinion || !cnOpinion) {
+        resultsDiv.innerHTML = '<p class="error-msg">Please enter both perspectives before analyzing.</p>';
+        return;
+      }
+
+      analyzeBtn.disabled = true;
+      analyzeBtn.innerHTML = '<span class="spinner"></span>Analyzing perspectives...';
+      resultsDiv.innerHTML = '';
+
+      try {
+        const resp = await fetch('/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic, us_opinion: usOpinion, cn_opinion: cnOpinion })
+        });
+
+        if (!resp.ok) {
+          const err = await resp.json();
+          throw new Error(err.error || 'Something went wrong');
+        }
+
+        const data = await resp.json();
+        renderResults(data);
+      } catch (e) {
+        resultsDiv.innerHTML = `<p class="error-msg">${e.message}</p>`;
+      } finally {
+        analyzeBtn.disabled = false;
+        analyzeBtn.textContent = 'Analyze Perspectives';
+      }
+    });
+
+    function renderResults(data) {
+      resultsDiv.innerHTML = `
+        <h2 class="results-title">Analysis Results</h2>
+
+        <div class="result-section differences">
+          <h3><span class="badge">Differences</span> Key Points of Disagreement</h3>
+          <div class="content">${data.differences}</div>
+        </div>
+
+        <div class="result-section agreements">
+          <h3><span class="badge">Common Ground</span> Potential Points of Agreement</h3>
+          <div class="content">${data.agreements}</div>
+        </div>
+
+        <div class="result-section context">
+          <h3><span class="badge">Context</span> Cultural &amp; Historical Roots</h3>
+          <div class="content">${data.context}</div>
+        </div>
+
+        <div class="result-section next-steps">
+          <h3><span class="badge">Next Steps</span> Paths Toward Understanding</h3>
+          <div class="content">${data.next_steps}</div>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
